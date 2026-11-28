@@ -210,27 +210,43 @@ settings without these keys fall back through `||`.
   repeatedly killed this tree's dev server. Use `readlink /proc/<pid>/cwd` before
   killing a port owner.
 
-## Topology (caught up to master 2026-11-13)
+## Topology (caught up to master 2026-11-28)
 
 The visualizer is **standalone on master**, not stacked on sub-tunes:
 
-    master                             5ad97d47e  (upstream/master)
-            └── feature/visualizer     734357bf9  (master + visualizer commits)
-                    └── dev/overlay-visualizer   315326733  (feature + dev kit)
+    master                             73b6d819e  (upstream/master)
+            └── feature/visualizer     300a6f102  (master + visualizer commits)
+                    └── dev/overlay-visualizer   (feature + dev kit)
 
-The feature branch was rebased onto current master cleanly (the 16 upstream
-commits do not overlap the visualizer files). The overlay was then rebased onto
-the new feature tip with `dev/rebase.sh`. The pre-catchup tips are preserved on
-tags `pre-promote-visualizer-20261113-160818` and
-`pre-promote-visualizer-20261113-160818-feature`; the pre-promote tips before
-the layout and review-fix promotes are also tagged. The older sub-tunes-based
-head (`27ba57d6c`) remains on tag `visualizer-pre-master-20261109`.
+`master` fast-forwarded `5ad97d47e..73b6d819e` (8 upstream commits,
+2026-11-16: the dashboard-cache rewrite, Pacific-time orientation, and the
+`skia-canvas` → `@napi-rs/canvas` preview renderer). None of them touch a
+visualizer file, so the feature rebase was clean and `dev/rebase.sh` verified
+the overlay moved only where the feature branch is ahead.
 
-The header/Blend work and the review fixes are now promoted; the overlay keeps
-only the dev-only recorder/notes remainder, so the plan is clean.
+The pre-catchup tips are preserved on tags
+`pre-catchup-visualizer-20261128-131920{,-feature}`; the earlier 2026-11-13
+tips are `pre-promote-visualizer-20261113-160818{,-feature}`, and the
+sub-tunes-based head (`27ba57d6c`) remains on tag
+`visualizer-pre-master-20261109`.
+
+Two consequences of the upstream work:
+
+- `server/package.json` now needs `@napi-rs/canvas` (server deps reinstalled;
+  `server/package-lock.json` unchanged). `dev/patch-server.js`'s optional
+  `skia-canvas-optional` hunk no longer matches anything — upstream removed
+  the require — so the patcher skips it. It can be deleted the next time the
+  kit is touched, but it is inert and leaving it keeps the kit in sync.
+- `.gitignore` upstream added `*-wal`/`*-shm`; the kit's narrower
+  `*.db-shm`/`*.db-wal` still covers the SQLite files, and `.gitignore` is
+  overlay-only, so the overlap is harmless.
+
+The header/Blend work and the review fixes remain promoted; the overlay keeps
+only the dev-only recorder/notes remainder, so
+`./dev/overlay.sh visualizer plan` says "Nothing to promote".
 
 After the catch-up, `npm run build-lite` in the overlay completed successfully
-(main 191.81 kB gzip, Butterchurn chunk 1.77 kB) and
+(main 192.13 kB gzip, Butterchurn chunk 1.79 kB) and
 `./dev/run-tests.sh` reported **10 passed, 22 skipped, 0 failed**. The feature
 worktree has no `node_modules`, so the build was run in the overlay where the
 same feature files plus master are checked out together.

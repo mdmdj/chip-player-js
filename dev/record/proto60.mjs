@@ -188,6 +188,17 @@ async function main() {
     target.searchParams.set('r', String(Date.now()));
     await page.goto(target.toString(), { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => !!window.__cpRec && !!window.__cpDev, null, { timeout: 30000 });
+    // Park the engine before pinning settings. A SID (Megalovania, szRZ03O6)
+    // crashed the renderer inside pinDefaults -- setTempo() re-enters the engine
+    // while it is still rendering the first frames. The take below pauses and
+    // seeks to 0 anyway, so park it here for the same reason, one step earlier.
+    // `__cpDev.pause()` is not enough: it calls player.pause(), which the player
+    // classes do not implement.
+    await page.evaluate(() => {
+      const p = window.__cpDev.player();
+      if (p) p.paused = true;
+    });
+    await sleep(200);
     await page.evaluate((theme) => window.__cpRec.pinDefaults({
       showVisualizer: true,
       showPlayerSettings: false,

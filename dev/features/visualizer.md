@@ -443,6 +443,77 @@ the replacement is Monty on the Run XM rather than a SID diagnosis. Rerun the
 whole slate with `node dev/record/clip-batch.mjs --seconds 30 --force --jobs 3`,
 or one missing combo with `--only brinstar`.
 
+## Demo gallery (2026-11-28)
+
+The gallery is now **10 rendered 30 s clips + 20 candidate tracks**. Candidates
+are links, not videos: each card opens `https://chiptune.app/?play=<id>` and
+names a preset to try, so a track can be judged before spending a take on it.
+The page is `dev/record/.work/proto60/index.html`; the list is `CANDIDATES` in
+`dev/record/clip-batch.mjs`, beside the recorded `COMBOS`.
+
+The two replacements are re-rendered from the exact sources:
+
+| track | source | id |
+| --- | --- | --- |
+| Brinstar 1 | `spc/Super Metroid/Super Metroid [Minako Hamano-Brinstar 1][o].spc` | `QFqNQCb1` |
+| Megalovania | `High Voltage SID Collection/MUSICIANS/S/Spider_Jerusalem/Megalovania.sid` | `szRZ03O6` |
+
+**Two bugs made the old page lie.** Both are fixed in the recorder:
+
+- `clip-batch.mjs` skipped any clip whose output file existed. Changing a
+  combo's `song`/`preset` and running `--only <slug>` without `--force` left the
+  previous video under the new title, which is exactly how the 2026-11-13 commit
+  could claim SPC Brinstar / SID Megalovania while the takes were older. The
+  script now compares `song`, `preset`, `seconds` and `theme` against the
+  previous `manifest.json` and re-renders a changed recipe without being asked.
+  A changed combo is included even when `--only` names something else, because
+  otherwise the rebuilt page would pair the new recipe with the old video from
+  the other direction.
+- A SID crashed the renderer inside `pinDefaults` (`setTempo()` re-entering the
+  engine while its audio callback was still running). This is the same crash
+  that dropped the Delta SID clip above, now diagnosed. `proto60.mjs` parks
+  `player.paused = true` before pinning settings, then the take seeks to 0 and
+  resumes as before. `szRZ03O6` rendered on the first try with the fix.
+
+The 20 candidates, all already in this worktree's demo catalog (no prod
+downloads were needed):
+
+| track | game | format | preset | kind |
+| --- | --- | --- | --- | --- |
+| Senate -Boss Stage- | Progear | CPS2 VGM | 64 `martin - extreme heat` | Cave boss |
+| Stage 1 | Metal Slug | Neo Geo VGM | 24 `flexi + fishbrain - neon mindblob grafitti` | run-and-gun |
+| Final Attack (Final Boss) | Metal Slug 3 | Neo Geo VGM | 13 `Aderrasi - Storm of the Eye (Thunder)` | run-and-gun boss |
+| Gallantry | Raiden | PC Engine VGM | 9 `Rovastar + Geiss - Hurricane Nightmare` | shmup |
+| Stage Wily Boss | Mega Man: The Power Battle | CPS2 VGM | 46 `Geiss - Cauldron - painterly 2` | arcade boss |
+| Theme of MegaMan | Marvel vs. Capcom | CPS2 VGM | 38 `Flexi - smashing fractals [acid etching mix]` | fighting |
+| Battle in the Jungle | Contra | Arcade VGM | 37 `Flexi - predator-prey-spirals` | run-and-gun |
+| Stage 1: The Haunted Graveyard | Ghouls'n Ghosts | CPS1 VGM | 60 `martin - castle in the air` | gothic action |
+| The Battle | Golden Axe | Genesis VGM | 26 `Flexi + Martin - astral projection` | beat-em-up |
+| Chemical Plant Zone | Sonic the Hedgehog 2 | Genesis VGM | 17 `Eo.S. + Phat - cubetrace - v2` | platformer |
+| Green Hill Zone | Sonic the Hedgehog | Genesis VGM | 12 `Aderrasi - Songflower (Moss Posy)` | platformer |
+| Stage 1 | Batman | PC Engine VGM | 67 `martin - ghost city` | action |
+| Gang-Plank Galleon | Donkey Kong Country | SNES SPC | 75 `martin - stormy sea (2010 update)` | SNES boss |
+| Big Boss Confrontation 1 | Super Metroid | SNES SPC | 84 `Rovastar - Oozing Resistance` | SNES boss |
+| Boss Battle 2 | Chrono Trigger | SNES SPC | 83 `Rovastar + Loadus + Geiss - FractalDrop` | SNES boss |
+| Fillmoa | ActRaiser | SNES SPC | 44 `Fumbling_Foo & Flexi, Martin, Orb, Unchained - Star Nova v7b` | action |
+| Battle | Final Fantasy VI | SNES SPC | 82 `Phat+fiShbRaiN+Eo.S_Mandala_Chasers_remix` | RPG battle |
+| Escape | Super Metroid | SNES SPC | 3 `_Aderrasi - Wanderer in Curved Space` | escape |
+| Commando | Rob Hubbard | C64 SID | 56 `Martin - acid wiring` | C64 classic |
+| Cybernoid II | Jeroen Tel | C64 SID | 19 `Eo.S. - glowsticks v2 05 and proton lights` | C64 classic |
+
+The demo catalog this worktree runs against is a symlink to the main checkout's
+`catalog/` (1.5 GB, 12,105 files), which is the same content the 2026-11-13
+"unified" copy described; the DB already had the 9,566 rows, so nothing had to be
+downloaded from prod.
+
+Measured after the re-render: **10/10 clips**, each 1800/1800 frames at 30.000 s,
+60 fps, AAC 48 kHz stereo. Brinstar is 57,838,038 bytes and Megalovania
+8,481,159; the worker summaries record `song: QFqNQCb1` / `szRZ03O6` and
+`pass: true`. A second `node dev/record/clip-batch.mjs --seconds 30` skipped all
+ten ("exists, skipping") and rebuilt the same page, so the recipe check does not
+re-render an unchanged slate. Five of the candidate links were sampled against
+prod and all answered 200.
+
 ## Next steps to make it shippable
 
 Dependency hygiene and topology are done. Remaining order: **browser check ->

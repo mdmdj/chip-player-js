@@ -67,46 +67,42 @@ function recipeChanged(c) {
 
 // One preset per track, chosen to span the visualizer's range rather than to
 // repeat variants of the same look: organic (Desert Rose, Songflower), fire,
-// neon, geometric (cubes, reaction diffusion), space and paint.
+// neon, geometric (cubes, reaction diffusion), space and paint. The first ten
+// are the original slate; the twenty after it are the loud/high-energy set added
+// on 2026-11-28, ordered so the gallery reads from arcade to SNES to C64.
 const COMBOS = [
-  { slug: 'icecap', song: 'Yxw_FUQY', title: 'IceCap Zone Act 1', game: 'Sonic the Hedgehog 3', preset: 0 },
-  { slug: 'aquatic', song: '9BBFyT6b', title: 'Aquatic Ambiance', game: 'Donkey Kong Country', preset: 5 },
-  { slug: 'go-straight', song: 'f-lxtjVr', title: 'Go Straight', game: 'Streets of Rage 2', preset: 25 },
-  { slug: 'stardust', song: 'BkacT5W2', title: 'Stardust Memories', game: 'Jester / Protracker', preset: 97 },
-  { slug: 'monty', song: 'tPo_CwOM', title: 'Monty on the Run', game: 'C64 arrangement / XM', preset: 57 },
-  { slug: 'dodonpachi', song: 'j5FrNjVz', title: 'Stage 1 & 4 BGM', game: 'DoDonPachi', preset: 16 },
-  { slug: 'guile', song: '6QaDUOXj', title: 'Guile', game: 'Street Fighter II', preset: 47 },
-  { slug: 'outrun', song: 'LONp2_I2', title: 'Magical Sound Shower', game: 'OutRun', preset: 92 },
-  { slug: 'brinstar', song: 'QFqNQCb1', title: 'Brinstar 1', game: 'Super Metroid (SPC)', preset: 68 },
-  { slug: 'megalovania', song: 'szRZ03O6', title: 'Megalovania', game: 'Undertale (SID)', preset: 98 },
-];
+  { slug: 'icecap', song: 'Yxw_FUQY', title: 'IceCap Zone Act 1', game: 'Sonic the Hedgehog 3', preset: 0, kind: 'original slate' },
+  { slug: 'aquatic', song: '9BBFyT6b', title: 'Aquatic Ambiance', game: 'Donkey Kong Country', preset: 5, kind: 'original slate' },
+  { slug: 'go-straight', song: 'f-lxtjVr', title: 'Go Straight', game: 'Streets of Rage 2', preset: 25, kind: 'original slate' },
+  { slug: 'stardust', song: 'BkacT5W2', title: 'Stardust Memories', game: 'Jester / Protracker', preset: 97, kind: 'original slate' },
+  { slug: 'monty', song: 'tPo_CwOM', title: 'Monty on the Run', game: 'C64 arrangement / XM', preset: 57, kind: 'original slate' },
+  { slug: 'dodonpachi', song: 'j5FrNjVz', title: 'Stage 1 & 4 BGM', game: 'DoDonPachi', preset: 16, kind: 'original slate' },
+  { slug: 'guile', song: '6QaDUOXj', title: 'Guile', game: 'Street Fighter II', preset: 47, kind: 'original slate' },
+  { slug: 'outrun', song: 'LONp2_I2', title: 'Magical Sound Shower', game: 'OutRun', preset: 92, kind: 'original slate' },
+  { slug: 'brinstar', song: 'QFqNQCb1', title: 'Brinstar 1', game: 'Super Metroid (SPC)', preset: 68, kind: 'original slate' },
+  { slug: 'megalovania', song: 'szRZ03O6', title: 'Megalovania', game: 'Undertale (SID)', preset: 98, kind: 'original slate' },
 
-// Loud, high-energy tracks worth putting in front of MilkDrop, in the order they
-// should be auditioned. These are *candidates*, not part of the recorded slate:
-// the page links each one to the live player so a track can be judged before
-// spending a 30 s render on it. Every entry is already in the local demo
-// catalog, so the gallery makes no network requests to build.
-const CANDIDATES = [
-  { song: 'ExXYlLRK', title: 'Senate -Boss Stage-', game: 'Progear', format: 'CPS2 VGM', preset: 64, kind: 'Cave boss' },
-  { song: 'fCgqdkvQ', title: 'Stage 1', game: 'Metal Slug', format: 'Neo Geo VGM', preset: 24, kind: 'run-and-gun' },
-  { song: 'VHz8BacB', title: 'Final Attack (Final Boss)', game: 'Metal Slug 3', format: 'Neo Geo VGM', preset: 13, kind: 'run-and-gun boss' },
-  { song: 'p_Lp9Y1x', title: 'Gallantry', game: 'Raiden', format: 'PC Engine VGM', preset: 9, kind: 'shmup' },
-  { song: 'gBuJtdTc', title: 'Stage Wily Boss', game: 'Mega Man: The Power Battle', format: 'CPS2 VGM', preset: 46, kind: 'arcade boss' },
-  { song: 'TGX_XadC', title: 'Theme of MegaMan', game: 'Marvel vs. Capcom', format: 'CPS2 VGM', preset: 38, kind: 'fighting' },
-  { song: 'sc-hokz7', title: 'Battle in the Jungle', game: 'Contra', format: 'Arcade VGM', preset: 37, kind: 'run-and-gun' },
-  { song: 'A2bWFZ7l', title: 'Stage 1: The Haunted Graveyard', game: "Ghouls'n Ghosts", format: 'CPS1 VGM', preset: 60, kind: 'gothic action' },
-  { song: 'OQREfKlp', title: 'The Battle', game: 'Golden Axe', format: 'Genesis VGM', preset: 26, kind: 'beat-em-up' },
-  { song: 'TViHNBoc', title: 'Chemical Plant Zone', game: 'Sonic the Hedgehog 2', format: 'Genesis VGM', preset: 17, kind: 'platformer' },
-  { song: 'QvGJz9sd', title: 'Green Hill Zone', game: 'Sonic the Hedgehog', format: 'Genesis VGM', preset: 12, kind: 'platformer' },
-  { song: 'zdLlsyPi', title: 'Stage 1', game: 'Batman', format: 'PC Engine VGM', preset: 67, kind: 'action' },
-  { song: 'MTWOWL5F', title: 'Gang-Plank Galleon', game: 'Donkey Kong Country', format: 'SNES SPC', preset: 75, kind: 'SNES boss' },
-  { song: 'C_-5wlk4', title: 'Big Boss Confrontation 1', game: 'Super Metroid', format: 'SNES SPC', preset: 84, kind: 'SNES boss' },
-  { song: 'HAOlf85G', title: 'Boss Battle 2', game: 'Chrono Trigger', format: 'SNES SPC', preset: 83, kind: 'SNES boss' },
-  { song: 'LWsB8QCO', title: 'Fillmoa', game: 'ActRaiser', format: 'SNES SPC', preset: 44, kind: 'action' },
-  { song: 'O_XvXfjN', title: 'Battle', game: 'Final Fantasy VI', format: 'SNES SPC', preset: 82, kind: 'RPG battle' },
-  { song: '8uGQUnCm', title: 'Escape', game: 'Super Metroid', format: 'SNES SPC', preset: 3, kind: 'escape' },
-  { song: 'UpU3jayw', title: 'Commando', game: 'Rob Hubbard', format: 'C64 SID', preset: 56, kind: 'C64 classic' },
-  { song: 'QfM49EtP', title: 'Cybernoid II', game: 'Jeroen Tel', format: 'C64 SID', preset: 19, kind: 'C64 classic' },
+  // Loud, high-energy picks, added 2026-11-28 from the local demo catalog.
+  { slug: 'progear-boss', song: 'ExXYlLRK', title: 'Senate -Boss Stage-', game: 'Progear', format: 'CPS2 VGM', preset: 64, kind: 'Cave boss' },
+  { slug: 'metal-slug-1', song: 'fCgqdkvQ', title: 'Stage 1', game: 'Metal Slug', format: 'Neo Geo VGM', preset: 24, kind: 'run-and-gun' },
+  { slug: 'metal-slug-3-boss', song: 'VHz8BacB', title: 'Final Attack (Final Boss)', game: 'Metal Slug 3', format: 'Neo Geo VGM', preset: 13, kind: 'run-and-gun boss' },
+  { slug: 'raiden-gallantry', song: 'p_Lp9Y1x', title: 'Gallantry', game: 'Raiden', format: 'PC Engine VGM', preset: 9, kind: 'shmup' },
+  { slug: 'mm-power-battle-boss', song: 'gBuJtdTc', title: 'Stage Wily Boss', game: 'Mega Man: The Power Battle', format: 'CPS2 VGM', preset: 46, kind: 'arcade boss' },
+  { slug: 'mvc-megaman', song: 'TGX_XadC', title: 'Theme of MegaMan', game: 'Marvel vs. Capcom', format: 'CPS2 VGM', preset: 38, kind: 'fighting' },
+  { slug: 'contra-jungle', song: 'sc-hokz7', title: 'Battle in the Jungle', game: 'Contra', format: 'Arcade VGM', preset: 37, kind: 'run-and-gun' },
+  { slug: 'ghouls-stage1', song: 'A2bWFZ7l', title: 'Stage 1: The Haunted Graveyard', game: "Ghouls'n Ghosts", format: 'CPS1 VGM', preset: 60, kind: 'gothic action' },
+  { slug: 'golden-axe-battle', song: 'OQREfKlp', title: 'The Battle', game: 'Golden Axe', format: 'Genesis VGM', preset: 26, kind: 'beat-em-up' },
+  { slug: 'sonic2-chemical', song: 'TViHNBoc', title: 'Chemical Plant Zone', game: 'Sonic the Hedgehog 2', format: 'Genesis VGM', preset: 17, kind: 'platformer' },
+  { slug: 'sonic1-greenhill', song: 'QvGJz9sd', title: 'Green Hill Zone', game: 'Sonic the Hedgehog', format: 'Genesis VGM', preset: 12, kind: 'platformer' },
+  { slug: 'batman-pce-stage1', song: 'zdLlsyPi', title: 'Stage 1', game: 'Batman', format: 'PC Engine VGM', preset: 67, kind: 'action' },
+  { slug: 'dkc-gangplank', song: 'MTWOWL5F', title: 'Gang-Plank Galleon', game: 'Donkey Kong Country', format: 'SNES SPC', preset: 75, kind: 'SNES boss' },
+  { slug: 'super-metroid-boss', song: 'C_-5wlk4', title: 'Big Boss Confrontation 1', game: 'Super Metroid', format: 'SNES SPC', preset: 84, kind: 'SNES boss' },
+  { slug: 'chrono-boss2', song: 'HAOlf85G', title: 'Boss Battle 2', game: 'Chrono Trigger', format: 'SNES SPC', preset: 83, kind: 'SNES boss' },
+  { slug: 'actraiser-fillmoa', song: 'LWsB8QCO', title: 'Fillmoa', game: 'ActRaiser', format: 'SNES SPC', preset: 44, kind: 'action' },
+  { slug: 'ff6-battle', song: 'O_XvXfjN', title: 'Battle', game: 'Final Fantasy VI', format: 'SNES SPC', preset: 82, kind: 'RPG battle' },
+  { slug: 'super-metroid-escape', song: '8uGQUnCm', title: 'Escape', game: 'Super Metroid', format: 'SNES SPC', preset: 3, kind: 'escape' },
+  { slug: 'commando', song: 'UpU3jayw', title: 'Commando', game: 'Rob Hubbard', format: 'C64 SID', preset: 56, kind: 'C64 classic' },
+  { slug: 'cybernoid2', song: 'QfM49EtP', title: 'Cybernoid II', game: 'Jeroen Tel', format: 'C64 SID', preset: 19, kind: 'C64 classic' },
 ];
 
 function run(cmd, args) {
@@ -240,16 +236,7 @@ async function main() {
   <video controls preload="metadata" width="900" height="720" src="${htmlEscape(r.output)}"></video>
   <h2>${htmlEscape(label)}</h2>
   <p>${htmlEscape(meta)}</p>
-</article>`;
-  }).join('\n');
-
-  const candidateCards = CANDIDATES.map((c) => {
-    const presetName = PRESET_NAMES[c.preset] || `preset ${c.preset}`;
-    const url = `https://chiptune.app/?play=${encodeURIComponent(c.song)}`;
-    return `<article class="cand">
-  <h3><a href="${htmlEscape(url)}" target="_blank" rel="noreferrer">${htmlEscape(c.title)}</a></h3>
-  <p>${htmlEscape(c.game)} · ${htmlEscape(c.format)} · ${htmlEscape(c.kind)}</p>
-  <p>try <span class="preset">${htmlEscape(presetName)} · #${c.preset}</span></p>
+  <p><a href="https://chiptune.app/?play=${encodeURIComponent(r.song)}">play on chiptune.app</a></p>
 </article>`;
   }).join('\n');
 
@@ -260,32 +247,21 @@ async function main() {
   :root { color-scheme: dark; }
   body { margin: 0; padding: 24px; background: #080a14; color: #d8e0ff; font: 14px/1.4 ui-monospace, monospace; }
   h1 { font-size: 18px; }
-  h2 { font-size: 15px; margin: 28px 0 2px; }
+  h2 { font-size: 15px; margin: 10px 0 2px; }
   .hint { margin: 0 0 14px; color: #8f9bc4; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; }
   .card { border: 1px solid #2a3560; background: #0c1020; padding: 10px; }
   .card video { display: block; width: 100%; height: auto; background: #000; }
   .card h2 { margin: 10px 0 2px; font-size: 15px; }
   .card p { margin: 2px 0; color: #8f9bc4; font-size: 12px; }
+  .card a { color: #9fd0ff; text-decoration: none; }
+  .card a:hover { text-decoration: underline; }
   .card.fail { border-color: #6b2020; }
-  .cands { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-  .cand { border: 1px solid #202a4c; background: #0b0e1a; padding: 10px 12px; }
-  .cand h3 { margin: 0 0 5px; font-size: 14px; font-weight: normal; }
-  .cand a { color: #9fd0ff; text-decoration: none; }
-  .cand a:hover { text-decoration: underline; }
-  .cand p { margin: 2px 0; color: #8f9bc4; font-size: 12px; }
-  .preset { color: #5d6b96; }
 </style>
 <h1>MilkDrop demo — ${passed.length}/${results.length} rendered clips</h1>
-<p class="hint">${SECONDS}s whole app, ${htmlEscape(THEME)} theme, 60 fps CFR, 48 kHz stereo. Frame N uses the PCM window ending at N/60. Click a candidate title to play it on chiptune.app.</p>
-<h2>Rendered clips</h2>
+<p class="hint">${SECONDS}s whole app, ${htmlEscape(THEME)} theme, 60 fps CFR, 48 kHz stereo. Frame N uses the PCM window ending at N/60. Each card links to the track on chiptune.app.</p>
 <div class="grid">
 ${cards}
-</div>
-<h2>Candidate tracks — loud, high energy</h2>
-<p class="hint">Not rendered yet. Each links to the live player, with a preset suggestion to audition before spending a take.</p>
-<div class="cands">
-${candidateCards}
 </div>`);
 
   console.log(`\n${passed.length}/${results.length} clips passed; gallery: ${path.join(WORK, 'index.html')}`);

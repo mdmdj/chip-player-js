@@ -443,13 +443,18 @@ the replacement is Monty on the Run XM rather than a SID diagnosis. Rerun the
 whole slate with `node dev/record/clip-batch.mjs --seconds 30 --force --jobs 3`,
 or one missing combo with `--only brinstar`.
 
-## Demo gallery (2026-11-28)
+## Demo gallery (2026-11-28; additions rendering 2026-11-29)
 
-The gallery is now **10 rendered 30 s clips + 20 candidate tracks**. Candidates
-are links, not videos: each card opens `https://chiptune.app/?play=<id>` and
-names a preset to try, so a track can be judged before spending a take on it.
-The page is `dev/record/.work/proto60/index.html`; the list is `CANDIDATES` in
-`dev/record/clip-batch.mjs`, beside the recorded `COMBOS`.
+The gallery is a **30-clip slate**: the original ten plus the twenty loud/
+high-energy picks, all 30 s at 900×720. The separate `CANDIDATES` list was folded
+into `COMBOS` on 2026-11-29, so the page is built from one list and every card
+links to its track on chiptune.app. The page is
+`dev/record/.work/proto60/index.html`.
+
+As of the reboot preparation, **22 of 30 are rendered**. The remaining eight and
+the resume command are under "Render interrupted" below; the page and
+`manifest.json` still describe only the ten clips they were built from, because
+`clip-batch` writes them once at the end.
 
 The two replacements are re-rendered from the exact sources:
 
@@ -475,8 +480,8 @@ The two replacements are re-rendered from the exact sources:
   `player.paused = true` before pinning settings, then the take seeks to 0 and
   resumes as before. `szRZ03O6` rendered on the first try with the fix.
 
-The 20 candidates, all already in this worktree's demo catalog (no prod
-downloads were needed):
+The 20 additions, all already in this worktree's demo catalog (no prod downloads
+were needed):
 
 | track | game | format | preset | kind |
 | --- | --- | --- | --- | --- |
@@ -506,13 +511,49 @@ The demo catalog this worktree runs against is a symlink to the main checkout's
 "unified" copy described; the DB already had the 9,566 rows, so nothing had to be
 downloaded from prod.
 
-Measured after the re-render: **10/10 clips**, each 1800/1800 frames at 30.000 s,
+Measured on the ten original clips: **10/10**, each 1800/1800 frames at 30.000 s,
 60 fps, AAC 48 kHz stereo. Brinstar is 57,838,038 bytes and Megalovania
 8,481,159; the worker summaries record `song: QFqNQCb1` / `szRZ03O6` and
 `pass: true`. A second `node dev/record/clip-batch.mjs --seconds 30` skipped all
 ten ("exists, skipping") and rebuilt the same page, so the recipe check does not
-re-render an unchanged slate. Five of the candidate links were sampled against
-prod and all answered 200.
+re-render an unchanged slate. Five of the track links were sampled against prod
+and all answered 200.
+
+### Render interrupted (2026-11-29)
+
+Adding the 20 at `--jobs 3` completed 12 before the run was killed. These 12
+probe 900×720, 60/1, 1800 frames, 30.000 s:
+
+    progear-boss, metal-slug-1, metal-slug-3-boss, mm-power-battle-boss,
+    sonic1-greenhill, super-metroid-boss, chrono-boss2, actraiser-fillmoa,
+    ff6-battle, super-metroid-escape, commando, cybernoid2
+
+Eight remain:
+
+    raiden-gallantry, mvc-megaman, contra-jungle, ghouls-stage1,
+    golden-axe-battle, sonic2-chemical, batman-pce-stage1, dkc-gangplank
+
+Six failed before any frame: the real-time audio take recorded only 0.18–0.24 s,
+with Chromium reporting `Output device authorization timed out` and
+`The AudioContext encountered an error from the audio device or the WebAudio
+renderer`. `proto60` refused the short take (`audio has 11520 samples, need
+1440000`), so no partial mp4 exists. The failures are not format-specific (both
+SID clips passed) and cluster around three concurrent takes, so the audio device
+is the suspect, not the engine or the song file (all eight files serve 200).
+Golden Axe and Gang-Plank Galleon were still in their audio take when the tool
+call was interrupted; their workers have 0 frames and an empty wav.
+
+Resume only those eight — the recipe check skips everything already rendered —
+one at a time to remove the concurrent-audio trigger:
+
+    node dev/record/clip-batch.mjs --seconds 30 --jobs 1 \
+      --only raiden-gallantry --only mvc-megaman --only contra-jungle \
+      --only ghouls-stage1 --only golden-axe-battle --only sonic2-chemical \
+      --only batman-pce-stage1 --only dkc-gangplank
+
+The full log is `dev/record/.work/proto60/logs/render-all-2026-11-29.log`.
+A 30 % transient failure rate at three jobs argues for one retry per take
+before the next full run; that is not implemented yet.
 
 ## Next steps to make it shippable
 
